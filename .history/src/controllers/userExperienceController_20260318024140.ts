@@ -1,0 +1,19 @@
+import express from "express";
+import type { Request, Response } from "express";
+import { DatabaseError } from "../models/DatabaseError.js";
+
+const router = express.Router();
+const routeRoot = "/";
+
+router.get("/", addUserExperience);
+function addUserExperience(request: Request, response: Response): void {
+  try {
+
+  } catch (error: unknown) {
+    if (error instanceof DatabaseError) {
+        response.status(500);
+        response.send("Unexpected database error: ", error.message)
+    }
+  }
+
+export { router, routeRoot };

@@ -1,0 +1,128 @@
+import express from "express";
+import type { Request, Response } from "express";
+import { DatabaseError } from "../models/DatabaseError.js";
+import { InvalidInputError } from "../models/InvalidInputError.js";
+import * as model from "../models/userExperienceModelMongoDb.js";
+import { isValid } from "../models/validateUtils.js";
+
+const router = express.Router();
+const routeRoot = "/";
+
+router.post("/userExperiences", addUserExperience);
+async function addUserExperience(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  try {
+    const userExperience: model.UserExperience = await model.addUserExperience(
+      request.body.id,
+      request.body.description,
+      request.body.yearsOfExperience,
+      request.body.experiences,
+    );
+
+    console.info(
+      `(POST /userExperiences) --> Successfully added user experience with ID ${userExperience.user_ID}.`,
+    );
+    response.status(200);
+    response.send(
+      `(POST /userExperiences) --> User Experience with ID ${userExperience.user_ID} successfully added to the database.`,
+    );
+  } catch (error: unknown) {
+    if (error instanceof DatabaseError) {
+      console.error(
+        `(POST /userExperiences) --> Database error: ${error.message}.`,
+      );
+      response.status(500);
+      response.send(
+        `(POST /userExperiences) --> Unexpected database error: ${error.message}.`,
+      );
+    } else if (error instanceof InvalidInputError) {
+      console.warn(
+        `(POST /userExperiences) --> Invalid input: ${error.message}.`,
+      );
+      response.status(400);
+      response.send(
+        `(POST /userExperiences) --> Invalid input for provided values: ${error.message}.`,
+      );
+    } else {
+      console.error(`(POST /userExperiences) --> Unexpected error: ${error}`);
+      response.status(500);
+      response.send("(POST /userExperiences) --> Unexpected error occurred.");
+    }
+  }
+}
+
+router.get("/userExperiences/all", getAllUserExperiences);
+async function getAllUserExperiences(request: Request, response: Response) {
+  try {
+    const userExperiences: model.UserExperience[] =
+      await model.getAllUserExperiences();
+
+    console.info(
+      `(GET /userExperiences/all) --> Successfully retrieved ${userExperiences.length} user experiences.`,
+    );
+    response.status(200);
+    response.send(userExperiences);
+  } catch (error: unknown) {
+    if (error instanceof DatabaseError) {
+      console.error(
+        `(GET /userExperiences/all) --> Database error: ${error.message}.`,
+      );
+      response.status(500);
+      response.send(
+        `(GET /userExperiences/all) --> Unexpected database error: ${error.message}.`,
+      );
+    } else {
+      console.error(`(GET /userExperiences/all) --> Database error: ${error}.`);
+      response.status(500);
+      throw new InvalidInputError(
+        "Unexpected error occurred while trying to retrieve all user experiences: ",
+      );
+    }
+  }
+}
+
+router.get("/userExperiences/:id", getSingleUserExperience);
+async function getSingleUserExperience(request: Request, response: Response) {
+  try {
+    const id: number = parseInt(request.params.id as string);
+
+    if (!isValid(id)) {
+      response.status(400);
+      response.send("User experience has an undefined ID.");
+      return;
+    }
+
+    const userExperience: model.UserExperience =
+      await model.getSingleUserExperience(id);
+
+    response.status(200);
+    response.type("text/plain");
+    response.send(
+      `User experience with ID ${userExperience.user_ID} was successfully retrieved from the database:\n
+      Description: ${userExperience.description}\n
+      Years of Experience: ${userExperience.years_of_experience} years\n
+      Technical Skills: ${userExperience.experience_types?.technical_skills || "None"}\n
+      Soft Skills: ${userExperience.experience_types?.soft_skills || "None"}\n
+      Awards: ${userExperience.experience_types?.awards || "None"}\n
+      Hobbies: ${userExperience.experience_types?.hobbies || "None"}`,
+    );
+  } catch (error: unknown) {
+    if (error instanceof DatabaseError) {
+      const message =
+        `Unexpected error occurred while trying to retrieve a single user Experience (${request.params.id}): ` +
+        error.message;
+      console.error(message);
+      response.status(500);
+      throw new DatabaseError(message);
+    } else if (error instanceof InvalidInputError) {
+      const message2 = "Inputs provided for user experience ID is invalid.";
+      console.warn(message2);
+      response.status(400);
+      throw new InvalidInputError(message2);
+    }
+  }
+}
+
+export { router, routeRoot };

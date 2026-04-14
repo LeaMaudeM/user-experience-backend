@@ -1,0 +1,25 @@
+import express from "express";
+import type { Request, Response } from "express";
+
+const router = express.Router();
+const routeRoot = "/";
+
+router.all(
+  ["/userExperiences", "/userExperiences/*"],
+  showErrorUserExperiencesScreen,
+);
+function showErrorUserExperiencesScreen(
+  request: Request,
+  response: Response,
+): void {
+  response.status(404);
+  response.send("Invalid URL entered. \n Please try again.");
+}
+
+router.all("*", showErrorHomeScreen);
+function showErrorHomeScreen(request: Request, response: Response): void {
+  response.status(404);
+  response.send("Invalid URL entered. \n Please try again.");
+}
+
+export { router, routeRoot };

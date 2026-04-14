@@ -1,0 +1,192 @@
+import * as model from "./models/userExperienceModelMongoDb.js";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import app from "./app.js";
+import supertest from "supertest";
+import { vi, test } from "vitest";
+
+const testRequest = supertest(app);
+let mongod: MongoMemoryServer;
+
+const userExperienceData: model.UserExperience[] = [
+  {
+    user_ID: 1234567,
+    description: "Database engineer @ Google.",
+    years_of_experience: 23,
+  },
+  {
+    user_ID: 7654321,
+    description: "Networking engineer @ Amazon.",
+    years_of_experience: 16,
+    experience_types: {
+      technical_skills: ["Hardware systems", "Assembly"],
+      soft_skills: ["Peer feedback", "Public speaker"],
+    },
+  },
+  {
+    user_ID: 2348675,
+    description: "Student in Computer Engineering @ Concordia.",
+    years_of_experience: 2,
+    experience_types: {
+      hobbies: ["Reading", "Writing"],
+      awards: ["Dean's List Fall 2024 & Winter 2026"],
+    },
+  },
+];
+
+beforeAll(async () => {
+  mongod = await MongoMemoryServer.create();
+  console.log("Mock Database started");
+});
+
+afterAll(async () => {
+  await mongod.stop();
+  console.log("Mock Database stopped");
+});
+
+const generatePokemonData = () =>
+  userExperienceData.splice(
+    Math.floor(Math.random() * userExperienceData.length),
+    1,
+  )[0];
+
+const dbName = "user_experiences_db_test";
+vi.setConfig({ testTimeout: 5_000 });
+
+beforeEach(async () => {
+  try {
+    const url: string = mongod.getUri();
+    await model.initialize(dbName, true, url);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.log(err.message);
+    } else {
+      console.log("An unknown error occurred.");
+    }
+  }
+});
+
+test("Test #1: POST /userExperiences - Success Case (Generated Data)", async () => {
+  const userExperience: model.UserExperience | undefined =
+    generatePokemonData();
+
+  if (userExperience != undefined) {
+    const testResponse = await testRequest.post("/userExperiences").send({
+      id: userExperience.user_ID,
+      description: userExperience.description,
+      yearsOfExperience: userExperience.years_of_experience,
+    });
+
+    const cursor = await model.getCollection().find();
+    const results = await cursor.toArray();
+
+    expect(results[0]?.user_ID).toBe(userExperience.user_ID);
+    expect(results[0]?.description).toBe(userExperience.description);
+    expect(results[0]?.years_of_experience).toBe(
+      userExperience.years_of_experience,
+    );
+    expect(results.length).toBe(1);
+    expect(testResponse.status).toBe(200);
+  }
+});
+
+test("Test #2: POST /userExperiences - Success Case (Manually chosen data)", async () => {
+  const testResponse = await testRequest.post("/userExperiences").send({
+    id: 1,
+    description: "3rd Year Computer Science Student @ Saint-Laurent",
+    yearsOfExperience: 3,
+  });
+
+  const cursor = await model.getCollection().find();
+  const results = await cursor.toArray();
+
+  expect(Array.isArray(results)).toBe(true);
+  expect(results.length).toBe(1);
+  expect(results[0]?.user_ID).toBe(1);
+  expect(results[0]?.description).toBe(
+    "3rd Year Computer Science Student @ Saint-Laurent",
+  );
+  expect(testResponse.status).toBe(200);
+});
+
+test("Test #3: GET /userExperiences/:id - Success Case", async () => {
+
+    const userExperience: model.UserExperience | undefined =
+    generatePokemonData();
+
+  if (userExperience != undefined) {
+    const testResponse = await testRequest.post("/userExperiences").send({
+      id: userExperience.user_ID,
+      description: userExperience.description,
+      yearsOfExperience: userExperience.years_of_experience,
+    });
+  const id: number = 2;
+  const userExperience: model.UserExperience =
+    await model.getSingleUserExperience(id);
+  const testResponse = await testRequest.get("/userExperiences/" + id);
+
+  expect(userExperience.user_ID).toBe(id);
+  expect(testResponse.status).toBe(200);
+});
+
+test("Test #4: GET /userExperiences/:id - Failure Case (Non-Existing ID)", async () => {
+  const id: number = 9999999;
+
+  expect(async () => {
+    await model.getSingleUserExperience(id);
+  }).rejects.toThrow();
+
+  const testResponse = await testRequest.get("/userExperiences/" + id);
+  expect(testResponse.status).toBe(500);
+});
+
+test("Test #5: GET /userExperiences/:id - Failure Case (Undefined ID)", async () => {
+  const id = undefined;
+
+  const testResponse = await testRequest.get("/userExperiences/" + id);
+  expect(testResponse.status).toBe(400);
+});
+
+test("Test #6: GET /userExperiences/:id - Failure Case (Negative ID)", async () => {
+  const id = -4;
+
+  const testResponse = await testRequest.get("/userExperiences/" + id);
+  expect(testResponse.status).toBe(400);
+});
+
+test("Test #7: GET /userExperiences/:id - Failure Case (ID: 0)", async () => {
+  const id = 0;
+
+  const testResponse = await testRequest.get("/userExperiences/" + id);
+  expect(testResponse.status).toBe(400);
+});
+
+// test("Test #8: POST /userExperiences/ - Failure Case (Negative ID)", async () => {
+//   const id = -1;
+//   const description = "Senior Programmer @ CAE";
+//   const yearsOfExperience = 25;
+
+//   const testResponse = await testRequest.post("/userExperiences").send({
+//     id: id,
+//     description: description,
+//     yearsOfExperience: yearsOfExperience,
+//   });
+
+//   expect(testResponse.status).toBe(400);
+// });
+
+// test("Test #9: POST /userExperiences/ - Failure Case (Empty description)", async () => {
+//   const id = 8888888;
+//   const description = "";
+//   const yearsOfExperience = 15;
+
+//   const testResponse = await testRequest.post("/userExperiences").send({
+//     id: id,
+//     description: description,
+//     yearsOfExperience: yearsOfExperience,
+//   });
+//   expect(testResponse.status).toBe(400);
+// });
+
+afterEach(async () => {
+  await model.close();
+});
