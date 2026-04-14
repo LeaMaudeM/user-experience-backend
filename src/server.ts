@@ -5,7 +5,7 @@ const port: number = 1339;
 const url = `${process.env.URL_PRE}${process.env.MONGODB_PWD}${process.env.URL_POST}`;
 
 model
-  .initialize("active_portfolio_assignment_2", false, url)
+  .initialize("active_portfolio_db", false, url)
   .then(() => {
     app.listen(port, () => {
       console.log(`Server running at http://localhost:${port}/`);

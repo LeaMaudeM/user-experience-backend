@@ -37,10 +37,7 @@ async function handleAddUserExperience(
     if (!isValidID(request.body.id)) {
       console.warn("(POST /userExperiences) --> User ID is not valid.");
       response.status(400);
-      response.send(
-        "(POST /userExperiences) --> Invalid ID passed in as a URL parameter.",
-      );
-      return;
+      response.send(undefined);
     }
 
     if (!isValidDescription(request.body.description)) {
@@ -48,10 +45,7 @@ async function handleAddUserExperience(
         "(POST /userExperiences) --> User Experience description is not valid.",
       );
       response.status(400);
-      response.send(
-        "(POST /userExperiences) --> Invalid description passed in as a URL parameter.",
-      );
-      return;
+      response.send(undefined);
     }
 
     if (!isValidYearsOfExperience(request.body.yearsOfExperience)) {
@@ -59,10 +53,7 @@ async function handleAddUserExperience(
         "(POST /userExperiences) --> User's years of experience is not valid.",
       );
       response.status(400);
-      response.send(
-        "(POST /userExperiences) --> Invalid years of experience passed in as a URL parameter.",
-      );
-      return;
+      response.send(undefined);
     }
 
     const userExperience: model.UserExperience = await model.addUserExperience(
@@ -76,9 +67,7 @@ async function handleAddUserExperience(
       `(POST /userExperiences) --> Successfully added user experience with ID ${userExperience.user_ID}.`,
     );
     response.status(200);
-    response.send(
-      `(POST /userExperiences) --> User Experience with ID ${userExperience.user_ID} successfully added to the database.`,
-    );
+    response.send(userExperience);
   } catch (error: unknown) {
     if (error instanceof DatabaseError) {
       console.error(
@@ -176,8 +165,7 @@ async function handleGetSingleUserExperience(
         `(GET /userExperiences/:id) Invalid ID provided: ${request.params.id}`,
       );
       response.status(400);
-      response.send("User experience has an undefined ID.");
-      return;
+      response.send(undefined);
     }
 
     const userExperience: model.UserExperience =
@@ -188,15 +176,7 @@ async function handleGetSingleUserExperience(
     );
     response.status(200);
     response.type("text/plain");
-    response.send(
-      `User experience with ID ${userExperience.user_ID} was successfully retrieved from the database:\n
-      Description: ${userExperience.description}\n
-      Years of Experience: ${userExperience.years_of_experience} years\n
-      Technical Skills: ${userExperience.experience_types?.technical_skills || "None"}\n
-      Soft Skills: ${userExperience.experience_types?.soft_skills || "None"}\n
-      Awards: ${userExperience.experience_types?.awards || "None"}\n
-      Hobbies: ${userExperience.experience_types?.hobbies || "None"}`,
-    );
+    response.send(userExperience);
   } catch (error: unknown) {
     if (error instanceof DatabaseError) {
       console.error(
@@ -252,8 +232,7 @@ async function handleUpdateSingleUserExperience(
         `(PUT /userExperiences/:id) Invalid ID provided: ${request.params.id}`,
       );
       response.status(400);
-      response.send("User experience has an undefined ID.");
-      return;
+      response.send(undefined);
     }
 
     if (!isValidID(new_id)) {
@@ -261,8 +240,7 @@ async function handleUpdateSingleUserExperience(
         `(PUT /userExperiences/:id) Invalid ID provided: ${request.params.new_id}`,
       );
       response.status(400);
-      response.send("User experience has an undefined ID.");
-      return;
+      response.send(undefined);
     }
 
     const userExperience: model.UserExperience =
@@ -273,9 +251,7 @@ async function handleUpdateSingleUserExperience(
     );
     response.status(200);
     response.type("text/plain");
-    response.send(
-      `User experience with intial ID: ${old_id} was successfully updated from the database with new ID: ${new_id}!`,
-    );
+    response.send(userExperience);
   } catch (error: unknown) {
     if (error instanceof DatabaseError) {
       console.error(
