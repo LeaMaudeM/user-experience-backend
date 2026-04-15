@@ -1,5 +1,4 @@
 import { MongoError, Db, MongoClient, Collection } from "mongodb";
-import type { Document, Double, Int32 } from "mongodb";
 import {
   isValidID,
   isValidDescription,
@@ -8,7 +7,6 @@ import {
 import { InvalidInputError } from "./InvalidInputError.js";
 import { DatabaseError } from "./DatabaseError.js";
 
-const dbName1: string = "active_portfolio_db";
 let client: MongoClient;
 let userExperiencesCollection: Collection<UserExperience> | undefined;
 interface ExperienceTypes {
