@@ -243,33 +243,33 @@ async function getAllUserExperiences(): Promise<UserExperience[]> {
  * trying to update the user experience in the database.
  * @throws {InvalidInputError} if the old user ID or new user ID passed in as parameters are not valid (not positive integers).
  */
-async function updateUserIDUserExperience(
-  old_user_ID: number,
-  new_user_ID: number,
+async function updateUserYOEUserExperience(
+  user_ID: number,
+  new_user_YOE: number,
 ): Promise<UserExperience> {
   if (!userExperiencesCollection) {
     throw new DatabaseError(
       "Error in updating user experience; collection not initialized yet.",
     );
   }
-  if (!isValidID(old_user_ID) || !isValidID(new_user_ID)) {
-    const message = `Invalid input for user_ID: ${new_user_ID} or old_user_ID: ${old_user_ID}. Both should be positive integers.`;
+  if (!isValidID(user_ID) || !isValidID(new_user_YOE)) {
+    const message = `Invalid input for years_of_experience: ${new_user_YOE} or old_years_of_experience: ${user_ID}. Both should be positive integers.`;
     console.log(message);
     throw new InvalidInputError(message);
   }
   try {
     const result = await userExperiencesCollection.updateOne(
-      { user_ID: old_user_ID },
-      { $set: { user_ID: new_user_ID } },
+      { user_ID: user_ID },
+      { $set: { years_of_experience: new_user_YOE } },
     );
     // Explicitly check if the update operation found any IDs to update.
     if (result.matchedCount === 0) {
       throw new InvalidInputError(
-        "No match found for the given old_user_ID, update failed.",
+        "No match found for the given user_ID, update failed.",
       );
     }
     console.log("Update operation successful.");
-    return await getSingleUserExperience(new_user_ID);
+    return await getSingleUserExperience(user_ID);
   } catch (error) {
     if (error instanceof MongoError) {
       console.log(error.message);
@@ -381,7 +381,7 @@ export {
   addUserExperience,
   getSingleUserExperience,
   getAllUserExperiences,
-  updateUserIDUserExperience,
+  updateUserYOEUserExperience,
   deleteUserExperience,
   close,
   getCollection,

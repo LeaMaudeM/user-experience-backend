@@ -204,10 +204,10 @@ async function handleGetSingleUserExperience(
   }
 }
 
-router.put("/userExperiences/:id", handleUpdateSingleUserExperience);
+router.put("/userExperiences/:id", handleUpdateYEOSingleUserExperience);
 
 /**
- * Handles PUT requests to update the user ID of an existing user experience in the database.
+ * Handles PUT requests to update the years of experience of an existing user experience in the database.
  * Route: PUT /userExperiences/:id
  *
  * @param request - A request object containing the following body field and URL parameter:
@@ -219,39 +219,39 @@ router.put("/userExperiences/:id", handleUpdateSingleUserExperience);
  *    - 400: Invalid `old_id` or `new_id`.
  *    - 500: Database error or unexpected error while executing.
  */
-async function handleUpdateSingleUserExperience(
+async function handleUpdateYEOSingleUserExperience(
   request: Request,
   response: Response,
 ): Promise<void> {
   try {
-    const old_id: number = parseInt(request.params.id as string);
-    const new_id: number = parseInt(request.body.new_id as string);
+    const user_id: number = parseInt(request.params.id as string);
+    const new_yoe: number = parseInt(request.body.new_yoe as string);
 
-    if (!isValidID(old_id)) {
+    if (!isValidID(user_id)) {
       console.warn(
         `(PUT /userExperiences/:id) Invalid ID provided: ${request.params.id}`,
       );
       response.status(400);
       response.send(undefined);
+      return;
     }
 
-    if (!isValidID(new_id)) {
+    if (!isValidID(new_yoe)) {
       console.warn(
-        `(PUT /userExperiences/:id) Invalid ID provided: ${request.params.new_id}`,
+        `(PUT /userExperiences/:id) Invalid YOE provided: ${request.params.new_yoe}`,
       );
       response.status(400);
       response.send(undefined);
+      return;
     }
 
     const userExperience: model.UserExperience =
-      await model.updateUserIDUserExperience(old_id, new_id);
+      await model.updateUserYOEUserExperience(user_id, new_yoe);
 
     console.info(
-      `(PUT /userExperiences/:id) --> Successfully updated user experience with intial ID: ${old_id}, with new ID: ${new_id}.`,
+      `(PUT /userExperiences/:id) --> Successfully updated user ${user_id} experience with new YOE: ${new_yoe}.`,
     );
-    response.status(200);
-    response.type("text/plain");
-    response.send(userExperience);
+    response.status(200).json(userExperience);
   } catch (error: unknown) {
     if (error instanceof DatabaseError) {
       console.error(

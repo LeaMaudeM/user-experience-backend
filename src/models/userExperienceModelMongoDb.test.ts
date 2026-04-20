@@ -268,12 +268,12 @@ test("Update User Experience Test #12 - Success Cases.", async () => {
     userExperience!.years_of_experience,
     userExperience!.experience_types,
   );
-  const updatedUserExperience = await model.updateUserIDUserExperience(
+  const updatedUserExperience = await model.updateUserYOEUserExperience(
     userExperience!.user_ID,
-    userExperience!.user_ID + 1,
+    userExperience!.years_of_experience + 1,
   );
-  await expect(updatedUserExperience!.user_ID).toBe(
-    userExperience!.user_ID + 1,
+  await expect(updatedUserExperience!.years_of_experience).toBe(
+    userExperience!.years_of_experience + 1,
   );
 });
 
@@ -288,44 +288,14 @@ test("Update User Experience Test #13 - Failing Cases With Invalid Non-Existing 
   );
 
   await expect(
-    model.updateUserIDUserExperience(9090909, userExperience!.user_ID),
-  ).rejects.toThrow();
-});
-
-test("Update User Experience Test #14 - Failing Cases With Invalid Negative Old User ID.", async () => {
-  const userExperience: model.UserExperience | undefined =
-    generateUserExperienceData();
-  await model.addUserExperience(
-    userExperience!.user_ID,
-    userExperience!.description,
-    userExperience!.years_of_experience,
-    userExperience!.experience_types,
-  );
-
-  await expect(
-    model.updateUserIDUserExperience(-4567890, userExperience!.user_ID),
-  ).rejects.toThrow();
-});
-
-test("Update User Experience Test #15 - Failing Cases With Invalid Null Old User ID.", async () => {
-  const userExperience: model.UserExperience | undefined =
-    generateUserExperienceData();
-  await model.addUserExperience(
-    userExperience!.user_ID,
-    userExperience!.description,
-    userExperience!.years_of_experience,
-    userExperience!.experience_types,
-  );
-
-  await expect(
-    model.updateUserIDUserExperience(
-      null as unknown as number,
-      userExperience!.user_ID,
+    model.updateUserYOEUserExperience(
+      9090909,
+      userExperience!.years_of_experience,
     ),
   ).rejects.toThrow();
 });
 
-test("Update User Experience Test #16 - Failing Cases With Invalid Negative New User ID.", async () => {
+test("Update User Experience Test #14 - Failing Cases With Invalid Negative Old User Years Of Experience.", async () => {
   const userExperience: model.UserExperience | undefined =
     generateUserExperienceData();
   await model.addUserExperience(
@@ -336,11 +306,14 @@ test("Update User Experience Test #16 - Failing Cases With Invalid Negative New 
   );
 
   await expect(
-    model.updateUserIDUserExperience(userExperience!.user_ID, -4567890),
+    model.updateUserYOEUserExperience(
+      -4567890,
+      userExperience!.years_of_experience,
+    ),
   ).rejects.toThrow();
 });
 
-test("Update User Experience Test #17 - Failing Cases With Invalid Null New User ID.", async () => {
+test("Update User Experience Test #15 - Failing Cases With Invalid Null Old User Years Of Experience.", async () => {
   const userExperience: model.UserExperience | undefined =
     generateUserExperienceData();
   await model.addUserExperience(
@@ -351,7 +324,40 @@ test("Update User Experience Test #17 - Failing Cases With Invalid Null New User
   );
 
   await expect(
-    model.updateUserIDUserExperience(
+    model.updateUserYOEUserExperience(
+      null as unknown as number,
+      userExperience!.years_of_experience,
+    ),
+  ).rejects.toThrow();
+});
+
+test("Update User Experience Test #16 - Failing Cases With Invalid Negative New User Years Of Experience.", async () => {
+  const userExperience: model.UserExperience | undefined =
+    generateUserExperienceData();
+  await model.addUserExperience(
+    userExperience!.user_ID,
+    userExperience!.description,
+    userExperience!.years_of_experience,
+    userExperience!.experience_types,
+  );
+
+  await expect(
+    model.updateUserYOEUserExperience(userExperience!.user_ID, -4567890),
+  ).rejects.toThrow();
+});
+
+test("Update User Experience Test #17 - Failing Cases With Invalid Null New User Years Of Experience.", async () => {
+  const userExperience: model.UserExperience | undefined =
+    generateUserExperienceData();
+  await model.addUserExperience(
+    userExperience!.user_ID,
+    userExperience!.description,
+    userExperience!.years_of_experience,
+    userExperience!.experience_types,
+  );
+
+  await expect(
+    model.updateUserYOEUserExperience(
       userExperience!.user_ID,
       null as unknown as number,
     ),
