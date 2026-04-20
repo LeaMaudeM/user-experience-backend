@@ -268,9 +268,10 @@ test("Update User Experience Test #12 - Success Cases.", async () => {
     userExperience!.years_of_experience,
     userExperience!.experience_types,
   );
-  const updatedUserExperience = await model.updateUserYOEUserExperience(
+  const updatedUserExperience = await model.updateUserExperience(
     userExperience!.user_ID,
     userExperience!.years_of_experience + 1,
+    userExperience!.description,
   );
   await expect(updatedUserExperience!.years_of_experience).toBe(
     userExperience!.years_of_experience + 1,
@@ -288,9 +289,10 @@ test("Update User Experience Test #13 - Failing Cases With Invalid Non-Existing 
   );
 
   await expect(
-    model.updateUserYOEUserExperience(
+    model.updateUserExperience(
       9090909,
       userExperience!.years_of_experience,
+      userExperience!.description,
     ),
   ).rejects.toThrow();
 });
@@ -306,9 +308,10 @@ test("Update User Experience Test #14 - Failing Cases With Invalid Negative Old 
   );
 
   await expect(
-    model.updateUserYOEUserExperience(
+    model.updateUserExperience(
       -4567890,
       userExperience!.years_of_experience,
+      userExperience!.description,
     ),
   ).rejects.toThrow();
 });
@@ -324,9 +327,10 @@ test("Update User Experience Test #15 - Failing Cases With Invalid Null Old User
   );
 
   await expect(
-    model.updateUserYOEUserExperience(
+    model.updateUserExperience(
       null as unknown as number,
       userExperience!.years_of_experience,
+      userExperience!.description,
     ),
   ).rejects.toThrow();
 });
@@ -342,7 +346,11 @@ test("Update User Experience Test #16 - Failing Cases With Invalid Negative New 
   );
 
   await expect(
-    model.updateUserYOEUserExperience(userExperience!.user_ID, -4567890),
+    model.updateUserExperience(
+      userExperience!.user_ID,
+      -4567890,
+      userExperience!.description,
+    ),
   ).rejects.toThrow();
 });
 
@@ -357,9 +365,10 @@ test("Update User Experience Test #17 - Failing Cases With Invalid Null New User
   );
 
   await expect(
-    model.updateUserYOEUserExperience(
+    model.updateUserExperience(
       userExperience!.user_ID,
       null as unknown as number,
+      userExperience!.description,
     ),
   ).rejects.toThrow();
 });

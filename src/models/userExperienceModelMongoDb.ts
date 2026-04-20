@@ -243,9 +243,10 @@ async function getAllUserExperiences(): Promise<UserExperience[]> {
  * trying to update the user experience in the database.
  * @throws {InvalidInputError} if the old user ID or new user ID passed in as parameters are not valid (not positive integers).
  */
-async function updateUserYOEUserExperience(
+async function updateUserExperience(
   user_ID: number,
   new_user_YOE: number,
+  new_description: string,
 ): Promise<UserExperience> {
   if (!userExperiencesCollection) {
     throw new DatabaseError(
@@ -260,7 +261,12 @@ async function updateUserYOEUserExperience(
   try {
     const result = await userExperiencesCollection.updateOne(
       { user_ID: user_ID },
-      { $set: { years_of_experience: new_user_YOE } },
+      {
+        $set: {
+          years_of_experience: new_user_YOE,
+          description: new_description,
+        },
+      },
     );
     // Explicitly check if the update operation found any IDs to update.
     if (result.matchedCount === 0) {
@@ -381,7 +387,7 @@ export {
   addUserExperience,
   getSingleUserExperience,
   getAllUserExperiences,
-  updateUserYOEUserExperience,
+  updateUserExperience,
   deleteUserExperience,
   close,
   getCollection,

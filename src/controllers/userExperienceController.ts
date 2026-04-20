@@ -226,6 +226,7 @@ async function handleUpdateYEOSingleUserExperience(
   try {
     const user_id: number = parseInt(request.params.id as string);
     const new_yoe: number = parseInt(request.body.new_yoe as string);
+    const new_description: string = request.body.new_description as string;
 
     if (!isValidID(user_id)) {
       console.warn(
@@ -246,7 +247,7 @@ async function handleUpdateYEOSingleUserExperience(
     }
 
     const userExperience: model.UserExperience =
-      await model.updateUserYOEUserExperience(user_id, new_yoe);
+      await model.updateUserExperience(user_id, new_yoe, new_description);
 
     console.info(
       `(PUT /userExperiences/:id) --> Successfully updated user ${user_id} experience with new YOE: ${new_yoe}.`,
