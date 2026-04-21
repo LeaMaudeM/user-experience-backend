@@ -6,6 +6,7 @@ import {
 } from "./validateUtils.js";
 import { InvalidInputError } from "./InvalidInputError.js";
 import { DatabaseError } from "./DatabaseError.js";
+import logger from "../logger.js";
 
 let client: MongoClient;
 let userExperiencesCollection: Collection<UserExperience> | undefined;
@@ -41,7 +42,7 @@ async function initialize(
   try {
     client = new MongoClient(url);
     await client.connect();
-    console.log("Connected to MongoDB.");
+    logger.info("Connected to MongoDB.");
 
     const db: Db = client.db(dbName2);
     userExperiencesCollection =
@@ -64,13 +65,13 @@ async function initialize(
       db.collection<UserExperience>("user_experiences");
   } catch (error) {
     if (error instanceof MongoError) {
-      console.error("MongoDB connection failed: " + error.message);
+      logger.error("MongoDB connection failed: " + error.message);
     }
     if (error instanceof Error) {
-      console.error("Unexpected error: " + error);
+      logger.error("Unexpected error: " + error);
       throw new DatabaseError("Unexpected error: " + error);
     } else {
-      console.error("Unknown error: " + error);
+      logger.error("Unknown error: " + error);
       throw new DatabaseError("Unknown error: " + error);
     }
   }
@@ -98,19 +99,19 @@ async function addUserExperience(
 ): Promise<UserExperience> {
   if (!isValidID(user_ID)) {
     const message: string = `Invalid input -> user_ID: ${user_ID}.`;
-    console.warn(message);
+    logger.warn(message);
     throw new InvalidInputError(message);
   }
 
   if (!isValidDescription(description)) {
     const message: string = `Invalid input -> description: ${description}.`;
-    console.warn(message);
+    logger.warn(message);
     throw new InvalidInputError(message);
   }
 
   if (!isValidYearsOfExperience(years_of_experience)) {
     const message: string = `Invalid input -> years of experience: ${years_of_experience}.`;
-    console.warn(message);
+    logger.warn(message);
     throw new InvalidInputError(message);
   }
 
@@ -129,22 +130,22 @@ async function addUserExperience(
       newUserExperience.experience_types = experience_types;
     }
     let result = await userExperiencesCollection.insertOne(newUserExperience);
-    console.log("ID of new inserted user: " + result.insertedId);
+    logger.info("ID of new inserted user: " + result.insertedId);
     return newUserExperience;
   } catch (error) {
     if (error instanceof MongoError) {
-      console.error(error.message);
+      logger.error(error.message);
       throw new DatabaseError(error.message);
     } else if (error instanceof Error) {
       const message =
         "Unexpected error occurred while trying to add a new user experience: " +
         error.message;
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     } else {
       const message =
         "Unknow issue caught while trying to add a new user experience.";
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     }
   }
@@ -170,7 +171,7 @@ async function getSingleUserExperience(
   }
   if (!isValidID(user_ID)) {
     const message = `Invalid input for user_ID: ${user_ID}. Should be a positive integer.`;
-    console.log(message);
+    logger.info(message);
     throw new InvalidInputError(message);
   }
   try {
@@ -183,19 +184,19 @@ async function getSingleUserExperience(
     return result;
   } catch (error) {
     if (error instanceof MongoError) {
-      console.error(error.message);
+      logger.error(error.message);
       throw new DatabaseError(error.message);
     }
     if (error instanceof Error) {
       const message =
         "Unexpected error occurred while trying to find user experience: " +
         error.message;
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     } else {
       const message =
         "Unknown issue caught while trying to find user experience.";
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     }
   }
@@ -221,19 +222,19 @@ async function getAllUserExperiences(): Promise<UserExperience[]> {
     return userExperiencesArray;
   } catch (error) {
     if (error instanceof MongoError) {
-      console.error(error.message);
+      logger.error(error.message);
       throw new DatabaseError(error.message);
     }
     if (error instanceof Error) {
       const message =
         "Unexpected error occurred while trying to find user experiences: " +
         error.message;
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     } else {
       const message =
         "Unknown issue caught while trying to find user experiences.";
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     }
   }
@@ -264,7 +265,7 @@ async function updateUserExperience(
   }
   if (!isValidID(user_ID) || !isValidID(new_user_YOE)) {
     const message = `Invalid input for years_of_experience: ${new_user_YOE} or old_years_of_experience: ${user_ID}. Both should be positive integers.`;
-    console.log(message);
+    logger.info(message);
     throw new InvalidInputError(message);
   }
   try {
@@ -283,22 +284,22 @@ async function updateUserExperience(
         "No match found for the given user_ID, update failed.",
       );
     }
-    console.log("Update operation successful.");
+    logger.info("Update operation successful.");
     return await getSingleUserExperience(user_ID);
   } catch (error) {
     if (error instanceof MongoError) {
-      console.log(error.message);
+      logger.info(error.message);
       throw new DatabaseError(error.message);
     } else if (error instanceof Error) {
       const message =
         "Unexpected error occurred while trying to update user experience: " +
         error.message;
-      console.log(message);
+      logger.info(message);
       throw new DatabaseError(message);
     } else {
       const message =
         "Unknown issue caught while trying to update user experience.";
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     }
   }
@@ -322,7 +323,7 @@ async function deleteUserExperience(user_ID: number): Promise<number> {
   }
   if (!isValidID(user_ID)) {
     const message = `Invalid input for user_ID: ${user_ID}. Should be a positive integer.`;
-    console.log(message);
+    logger.info(message);
     throw new InvalidInputError(message);
   }
   try {
@@ -339,18 +340,18 @@ async function deleteUserExperience(user_ID: number): Promise<number> {
     return result.deletedCount;
   } catch (error) {
     if (error instanceof MongoError) {
-      console.error(error.message);
+      logger.error(error.message);
       throw new DatabaseError(error.message);
     } else if (error instanceof Error) {
       const message =
         "Unexpected error occurred while trying to delete user experience: " +
         error.message;
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     } else {
       const message =
         "Unknown issue caught while trying to delete user experience.";
-      console.error(message);
+      logger.error(message);
       throw new DatabaseError(message);
     }
   }
@@ -364,13 +365,13 @@ async function deleteUserExperience(user_ID: number): Promise<number> {
 async function close() {
   try {
     await client.close();
-    console.log("MongoDb connection closed.");
+    logger.info("MongoDb connection closed.");
   } catch (error: unknown) {
     if (error instanceof Error) {
-      console.error(error.message);
+      logger.error(error.message);
       throw new DatabaseError(error.message);
     } else {
-      console.log("Unknown error occurred while closing database connection.");
+      logger.info("Unknown error occurred while closing database connection.");
       throw new DatabaseError(
         "Unknown error occurred while closing database connection.",
       );

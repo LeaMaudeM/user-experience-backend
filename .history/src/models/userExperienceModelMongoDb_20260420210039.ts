@@ -1,0 +1,409 @@
+import { MongoError, Db, MongoClient, Collection } from "mongodb";
+import {
+  isValidID,
+  isValidDescription,
+  isValidYearsOfExperience,
+} from "./validateUtils.js";
+import { InvalidInputError } from "./InvalidInputError.js";
+import { DatabaseError } from "./DatabaseError.js";
+import pino from "pino";
+
+const logger = pino(pino.destination("logs/server-log"));
+let client: MongoClient;
+let userExperiencesCollection: Collection<UserExperience> | undefined;
+interface ExperienceTypes {
+  technical_skills?: string[];
+  soft_skills?: string[];
+  hobbies?: string[];
+  awards?: string[];
+}
+interface UserExperience {
+  user_ID: number;
+  description: string;
+  years_of_experience: number;
+  experience_types?: ExperienceTypes | undefined;
+}
+
+/**
+ * Initializes the connection to the MongoDB database and sets up the user experiences collection.
+ * If the reset flag is true, the existing "user_experiences" collection will be dropped (if it exists)
+ * and recreated, effectively clearing all stored data.
+ *
+ * @param dbName - The name of the database to connect to.
+ * @param resetFlag - A boolean flag indicating whether to reset the "user_experiences" collection.
+ * @param url - The connection string URL for the MongoDB database.
+ *
+ * @throws {DatabaseError} - Thrown when a MongoDB or unexpected error occurs during initialization.
+ */
+async function initialize(
+  dbName2: string,
+  resetFlag: boolean,
+  url: string,
+): Promise<void> {
+  try {
+    client = new MongoClient(url);
+    await client.connect();
+    logger.info("Connected to MongoDB.");
+
+    const db: Db = client.db(dbName2);
+    userExperiencesCollection =
+      db.collection<UserExperience>("user_experiences");
+
+    let collectionCursor = db.listCollections({ name: "user_experiences" });
+    let collectionArray = await collectionCursor.toArray();
+
+    if (resetFlag && collectionArray.length > 0) {
+      await db.collection("user_experiences").drop();
+      collectionArray = [];
+    }
+
+    if (collectionArray.length === 0) {
+      const collation = { locale: "en", strength: 1 };
+      await db.createCollection("user_experiences", { collation: collation });
+    }
+
+    userExperiencesCollection =
+      db.collection<UserExperience>("user_experiences");
+  } catch (error) {
+    if (error instanceof MongoError) {
+      logger.error("MongoDB connection failed: " + error.message);
+    }
+    if (error instanceof Error) {
+      logger.error("Unexpected error: " + error);
+      throw new DatabaseError("Unexpected error: " + error);
+    } else {
+      logger.error("Unknown error: " + error);
+      throw new DatabaseError("Unknown error: " + error);
+    }
+  }
+}
+
+/**
+ * Adds a new user experience to the database with the given user ID, description, years of experience, and optional experience types
+ * (technical skills, soft skills, hobbies, awards).
+ *
+ * @param user_ID - The unique identifier for the user experience. Must be a positive integer.
+ * @param description - A non-empty string describing the user experience.
+ * @param years_of_experience - The number of years of experience. Must be a positive integer.
+ * @param experience_types - Optional object containing categorized experience data such as technical skills, soft skills, hobbies, and awards.
+ *
+ * @returns The newly created user experience object (without the MongoDB _id field).
+ *
+ * @throws {InvalidInputError} - If user_ID, description, years_of_experience, or experience_types are invalid.
+ * @throws {DatabaseError} - If the database is not initialized or a MongoDB error occurs during insertion.
+ */
+async function addUserExperience(
+  user_ID: number,
+  description: string,
+  years_of_experience: number,
+  experience_types?: ExperienceTypes,
+): Promise<UserExperience> {
+  if (!isValidID(user_ID)) {
+    const message: string = `Invalid input -> user_ID: ${user_ID}.`;
+    logger.warn(message);
+    throw new InvalidInputError(message);
+  }
+
+  if (!isValidDescription(description)) {
+    const message: string = `Invalid input -> description: ${description}.`;
+    logger.warn(message);
+    throw new InvalidInputError(message);
+  }
+
+  if (!isValidYearsOfExperience(years_of_experience)) {
+    const message: string = `Invalid input -> years of experience: ${years_of_experience}.`;
+    logger.warn(message);
+    throw new InvalidInputError(message);
+  }
+
+  if (!userExperiencesCollection) {
+    throw new DatabaseError(
+      "Error in adding new user experience: Collection not initialized yet.",
+    );
+  }
+  try {
+    const newUserExperience: UserExperience = {
+      user_ID: user_ID,
+      description: description,
+      years_of_experience: years_of_experience,
+    };
+    if (experience_types) {
+      newUserExperience.experience_types = experience_types;
+    }
+    let result = await userExperiencesCollection.insertOne(newUserExperience);
+    logger.info("ID of new inserted user: " + result.insertedId);
+    return newUserExperience;
+  } catch (error) {
+    if (error instanceof MongoError) {
+      logger.error(error.message);
+      throw new DatabaseError(error.message);
+    } else if (error instanceof Error) {
+      const message =
+        "Unexpected error occurred while trying to add a new user experience: " +
+        error.message;
+      logger.error(message);
+      throw new DatabaseError(message);
+    } else {
+      const message =
+        "Unknow issue caught while trying to add a new user experience.";
+      logger.error(message);
+      throw new DatabaseError(message);
+    }
+  }
+}
+
+/**
+ * Finds and retrieves a single user experience from the database that matches the given user ID.
+ *
+ * @param user_ID - The unique identifier for the user experience to retrieve. Must be a positive integer.
+ *
+ * @returns The user experience object that matches the given user ID.
+ *
+ * @throws {DatabaseError} - If the database is not initialized, a MongoDB error occurs, or no user experience is found for the given ID.
+ * @throws {InvalidInputError} - If the provided user_ID is not a valid positive integer.
+ */
+async function getSingleUserExperience(
+  user_ID: number,
+): Promise<UserExperience> {
+  if (!userExperiencesCollection) {
+    throw new DatabaseError(
+      "Error in finding given user experience; collection not initialized yet.",
+    );
+  }
+  if (!isValidID(user_ID)) {
+    const message = `Invalid input for user_ID: ${user_ID}. Should be a positive integer.`;
+    logger.info(message);
+    throw new InvalidInputError(message);
+  }
+  try {
+    const result = await userExperiencesCollection.findOne<UserExperience>({
+      user_ID: user_ID,
+    });
+    if (!result) {
+      throw new DatabaseError("No match found, result is null.");
+    }
+    return result;
+  } catch (error) {
+    if (error instanceof MongoError) {
+      logger.error(error.message);
+      throw new DatabaseError(error.message);
+    }
+    if (error instanceof Error) {
+      const message =
+        "Unexpected error occurred while trying to find user experience: " +
+        error.message;
+      logger.error(message);
+      throw new DatabaseError(message);
+    } else {
+      const message =
+        "Unknown issue caught while trying to find user experience.";
+      logger.error(message);
+      throw new DatabaseError(message);
+    }
+  }
+}
+
+/**
+ * Retrieves all user experiences from the database.
+ *
+ * @returns An array of user experience objects currently stored in the database.
+ * If no records exist, an empty array is returned.
+ *
+ * @throws {DatabaseError} - If the database is not initialized or a MongoDB error occurs during retrieval.
+ */
+async function getAllUserExperiences(): Promise<UserExperience[]> {
+  if (!userExperiencesCollection) {
+    throw new DatabaseError(
+      "Error in finding user experiences; collection not initialized yet.",
+    );
+  }
+  try {
+    const cursor = await userExperiencesCollection.find<UserExperience>({});
+    const userExperiencesArray: UserExperience[] = await cursor.toArray();
+    return userExperiencesArray;
+  } catch (error) {
+    if (error instanceof MongoError) {
+      logger.error(error.message);
+      throw new DatabaseError(error.message);
+    }
+    if (error instanceof Error) {
+      const message =
+        "Unexpected error occurred while trying to find user experiences: " +
+        error.message;
+      logger.error(message);
+      throw new DatabaseError(message);
+    } else {
+      const message =
+        "Unknown issue caught while trying to find user experiences.";
+      logger.error(message);
+      throw new DatabaseError(message);
+    }
+  }
+}
+
+/**
+ * Updates an existing user experience in the database that matches the given user ID.
+ * It modifies the years of experience and description fields.
+ *
+ * @param user_ID - The unique identifier of the user experience to update. Must be a positive integer.
+ * @param new_user_YOE - The updated number of years of experience. Must be a positive integer.
+ * @param new_description - The updated description of the user experience.
+ *
+ * @returns The updated user experience object from the database.
+ *
+ * @throws {InvalidInputError} - If the user_ID or new_user_YOE is not a valid positive integer, or if no matching record is found.
+ * @throws {DatabaseError} - If the database is not initialized or a MongoDB error occurs during the update operation.
+ */
+async function updateUserExperience(
+  user_ID: number,
+  new_user_YOE: number,
+  new_description: string,
+): Promise<UserExperience> {
+  if (!userExperiencesCollection) {
+    throw new DatabaseError(
+      "Error in updating user experience; collection not initialized yet.",
+    );
+  }
+  if (!isValidID(user_ID) || !isValidID(new_user_YOE)) {
+    const message = `Invalid input for years_of_experience: ${new_user_YOE} or old_years_of_experience: ${user_ID}. Both should be positive integers.`;
+    logger.info(message);
+    throw new InvalidInputError(message);
+  }
+  try {
+    const result = await userExperiencesCollection.updateOne(
+      { user_ID: user_ID },
+      {
+        $set: {
+          years_of_experience: new_user_YOE,
+          description: new_description,
+        },
+      },
+    );
+    // Explicitly check if the update operation found any IDs to update.
+    if (result.matchedCount === 0) {
+      throw new InvalidInputError(
+        "No match found for the given user_ID, update failed.",
+      );
+    }
+    logger.info("Update operation successful.");
+    return await getSingleUserExperience(user_ID);
+  } catch (error) {
+    if (error instanceof MongoError) {
+      logger.info(error.message);
+      throw new DatabaseError(error.message);
+    } else if (error instanceof Error) {
+      const message =
+        "Unexpected error occurred while trying to update user experience: " +
+        error.message;
+      logger.info(message);
+      throw new DatabaseError(message);
+    } else {
+      const message =
+        "Unknown issue caught while trying to update user experience.";
+      logger.error(message);
+      throw new DatabaseError(message);
+    }
+  }
+}
+
+/**
+ * Deletes an existing user experience from the database that matches the given user ID.
+ *
+ * @param user_ID - The unique identifier of the user experience to delete. Must be a positive integer and must match an existing record.
+ *
+ * @returns The number of deleted user experiences (always 1 if deletion is successful).
+ *
+ * @throws {InvalidInputError} - If the user_ID is not a valid positive integer.
+ * @throws {DatabaseError} - If the collection is not initialized, a MongoDB error occurs, or no user experience is found for the given ID.
+ */
+async function deleteUserExperience(user_ID: number): Promise<number> {
+  if (!userExperiencesCollection) {
+    throw new DatabaseError(
+      "Error in deleting user experience; collection not initialized yet.",
+    );
+  }
+  if (!isValidID(user_ID)) {
+    const message = `Invalid input for user_ID: ${user_ID}. Should be a positive integer.`;
+    logger.info(message);
+    throw new InvalidInputError(message);
+  }
+  try {
+    const result = await userExperiencesCollection.deleteOne({
+      user_ID: user_ID,
+    });
+
+    if (result.deletedCount === 0) {
+      throw new DatabaseError(
+        `No user experience deleted with ID: ${user_ID}.`,
+      );
+    }
+
+    return result.deletedCount;
+  } catch (error) {
+    if (error instanceof MongoError) {
+      logger.error(error.message);
+      throw new DatabaseError(error.message);
+    } else if (error instanceof Error) {
+      const message =
+        "Unexpected error occurred while trying to delete user experience: " +
+        error.message;
+      logger.error(message);
+      throw new DatabaseError(message);
+    } else {
+      const message =
+        "Unknown issue caught while trying to delete user experience.";
+      logger.error(message);
+      throw new DatabaseError(message);
+    }
+  }
+}
+
+/**
+ * Closes the connection to the MongoDB database.
+ *
+ * @throws {DatabaseError} - If an error occurs while closing the database connection.
+ */
+async function close() {
+  try {
+    await client.close();
+    logger.info("MongoDb connection closed.");
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      logger.error(error.message);
+      throw new DatabaseError(error.message);
+    } else {
+      logger.info("Unknown error occurred while closing database connection.");
+      throw new DatabaseError(
+        "Unknown error occurred while closing database connection.",
+      );
+    }
+  }
+}
+
+/**
+ * Returns the MongoDB collection for user experiences.
+ *
+ * @returns The initialized MongoDB collection for user experiences.
+ *
+ * @throws {DatabaseError} - If the collection has not been initialized.
+ */
+function getCollection(): Collection<UserExperience> {
+  if (!userExperiencesCollection) {
+    throw new DatabaseError(
+      "Collection is not defined. Db should have been initialized properly before use.",
+    );
+  }
+  return userExperiencesCollection;
+}
+
+export {
+  initialize,
+  addUserExperience,
+  getSingleUserExperience,
+  getAllUserExperiences,
+  updateUserExperience,
+  deleteUserExperience,
+  close,
+  getCollection,
+};
+export type { ExperienceTypes, UserExperience };
