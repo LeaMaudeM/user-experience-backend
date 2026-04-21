@@ -1,1 +1,5 @@
 {"level":30,"time":1776735339216,"pid":3296,"hostname":"Léa-Maude","msg":"Connected to MongoDB."}
+{"level":40,"time":1776737018543,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737019046,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737019242,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737019402,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}

@@ -36,24 +36,30 @@ async function handleAddUserExperience(
   try {
     if (!isValidID(request.body.id)) {
       console.warn("(POST /userExperiences) --> User ID is not valid.");
-      response.status(400);
-      response.send(undefined);
+      response.status(400).json({
+        errorMessage: "Invalid ID",
+      });
+      return;
     }
 
     if (!isValidDescription(request.body.description)) {
       console.warn(
         "(POST /userExperiences) --> User Experience description is not valid.",
       );
-      response.status(400);
-      response.send(undefined);
+      response.status(400).json({
+        errorMessage: "Invalid description",
+      });
+      return;
     }
 
     if (!isValidYearsOfExperience(request.body.yearsOfExperience)) {
       console.warn(
         "(POST /userExperiences) --> User's years of experience is not valid.",
       );
-      response.status(400);
-      response.send(undefined);
+      response.status(400).json({
+        errorMessage: "Invalid years of experience",
+      });
+      return;
     }
 
     const userExperience: model.UserExperience = await model.addUserExperience(
@@ -74,21 +80,23 @@ async function handleAddUserExperience(
         `(POST /userExperiences) --> Database error: ${error.message}.`,
       );
       response.status(500);
-      response.send(
-        `(POST /userExperiences) --> Unexpected database error: ${error.message}.`,
-      );
+      response.send({
+        errorMessage: `(POST /userExperiences) --> Unexpected database error: ${error.message}.`,
+      });
     } else if (error instanceof InvalidInputError) {
       console.warn(
         `(POST /userExperiences) --> Invalid input: ${error.message}.`,
       );
       response.status(400);
-      response.send(
-        `(POST /userExperiences) --> Invalid input for provided values: ${error.message}.`,
-      );
+      response.send({
+        errorMessage: `(POST /userExperiences) --> Invalid input for provided values: ${error.message}.`,
+      });
     } else {
       console.error(`(POST /userExperiences) --> Unexpected error: ${error}`);
       response.status(500);
-      response.send("(POST /userExperiences) --> Unexpected error occurred.");
+      response.send({
+        errorMessage: "(POST /userExperiences) --> Unexpected error occurred.",
+      });
     }
   }
 }
@@ -124,17 +132,18 @@ async function handleGetAllUserExperiences(
         `(GET /userExperiences/all) --> Database error: ${error.message}.`,
       );
       response.status(500);
-      response.send(
-        `(GET /userExperiences/all) --> Unexpected database error: ${error.message}.`,
-      );
+      response.send({
+        errorMessage: `(GET /userExperiences/all) --> Unexpected database error: ${error.message}.`,
+      });
     } else {
       console.error(
         `(GET /userExperiences/all) --> Unexpected error: ${error}.`,
       );
       response.status(500);
-      response.send(
-        "(GET /userExperiences/all) --> Unexpected error occurred.",
-      );
+      response.send({
+        errorMessage:
+          "(GET /userExperiences/all) --> Unexpected error occurred.",
+      });
     }
   }
 }
@@ -158,14 +167,17 @@ async function handleGetSingleUserExperience(
   response: Response,
 ): Promise<void> {
   try {
-    const id: number = parseInt(request.params.id as string);
+    const id = Number(request.params.id);
 
-    if (!isValidID(id)) {
+    if (!Number.isInteger(id) || !isValidID(id)) {
       console.warn(
         `(GET /userExperiences/:id) Invalid ID provided: ${request.params.id}`,
       );
       response.status(400);
-      response.send(undefined);
+      response.json({
+        errorMessage: "Invalid ID",
+      });
+      return;
     }
 
     const userExperience: model.UserExperience =
@@ -174,32 +186,33 @@ async function handleGetSingleUserExperience(
     console.info(
       `(GET /userExperiences/:id) --> Successfully retrieved user experience with ID: ${id}`,
     );
-    response.status(200);
-    response.type("text/plain");
-    response.send(userExperience);
+    response.status(200).json(userExperience);
   } catch (error: unknown) {
     if (error instanceof DatabaseError) {
       console.error(
         `(GET /userExperiences/:id) --> Database error: ${error.message}.`,
       );
       response.status(500);
-      response.send(
-        `Unexpected error occurred while trying to retrieve user experience (ID: ${request.params.id}): ${error.message}`,
-      );
+      response.send({
+        errorMessage: `Unexpected error occurred while trying to retrieve user experience (ID: ${request.params.id}): ${error.message}`,
+      });
     } else if (error instanceof InvalidInputError) {
       console.warn(
         `(GET /userExperiences/:id) --> Invalid input for ID ${request.params.id}: ${error.message}.`,
       );
       response.status(400);
-      response.send("Input provided for user experience ID is invalid.");
+      response.send({
+        errorMessage: "Input provided for user experience ID is invalid.",
+      });
     } else {
       console.error(
         `(GET /userExperiences/:id) --> Unexpected error for ID ${request.params.id}: ${error}.`,
       );
       response.status(500);
-      response.send(
-        "Unexpected error occurred while trying to retrieve user experience.",
-      );
+      response.send({
+        errorMessage:
+          "Unexpected error occurred while trying to retrieve user experience.",
+      });
     }
   }
 }
@@ -231,8 +244,9 @@ async function handleUpdateYEOSingleUserExperience(
       console.warn(
         `(PUT /userExperiences/:id) Invalid ID provided: ${request.params.id}`,
       );
-      response.status(400);
-      response.send(undefined);
+      response.status(400).json({
+        errorMessage: "Invalid ID",
+      });
       return;
     }
 
@@ -240,8 +254,9 @@ async function handleUpdateYEOSingleUserExperience(
       console.warn(
         `(PUT /userExperiences/:id) Invalid YOE provided: ${request.params.new_yoe}`,
       );
-      response.status(400);
-      response.send(undefined);
+      response.status(400).json({
+        errorMessage: "Invalid years of experience",
+      });
       return;
     }
 
@@ -258,25 +273,27 @@ async function handleUpdateYEOSingleUserExperience(
         `(PUT /userExperiences/:id) --> Database error: ${error.message}.`,
       );
       response.status(500);
-      response.send(
-        `Unexpected error occurred while trying to update user experience (ID: ${request.params.id}): ${error.message}`,
-      );
+      response.send({
+        errorMessage: `Unexpected error occurred while trying to update user experience (ID: ${request.params.id}): ${error.message}`,
+      });
     } else if (error instanceof InvalidInputError) {
       console.warn(
         `(PUT /userExperiences/:id) --> Invalid input(s) for ID ${request.params.id}: ${error.message}.`,
       );
       response.status(400);
-      response.send(
-        "Input(s) provided for user experience information are invalid.",
-      );
+      response.send({
+        errorMessage:
+          "Input(s) provided for user experience information are invalid.",
+      });
     } else {
       console.error(
         `(PUT /userExperiences/:id) --> Unexpected error for ID ${request.params.id}: ${error}.`,
       );
       response.status(500);
-      response.send(
-        "Unexpected error occurred while trying to update user experience.",
-      );
+      response.send({
+        errorMessage:
+          "Unexpected error occurred while trying to update user experience.",
+      });
     }
   }
 }
@@ -316,36 +333,36 @@ async function handleDeleteSingleUserExperience(
     console.info(
       `(DELETE /userExperiences/:id) --> Successfully deleted user experience with ID: ${id}.`,
     );
-    response.status(200);
-    response.type("text/plain");
-    response.send(
-      `User experience with ID: ${id} was successfully deleted from the database!`,
-    );
+    response.status(200).json({
+      message: `User experience ${id} deleted`,
+    });
   } catch (error: unknown) {
     if (error instanceof DatabaseError) {
       console.error(
         `(DELETE /userExperiences/:id) --> Database error: ${error.message}.`,
       );
       response.status(500);
-      response.send(
-        `Unexpected error occurred while trying to delete user experience (ID: ${request.params.id}): ${error.message}`,
-      );
+      response.send({
+        errorMessage: `Unexpected error occurred while trying to delete user experience (ID: ${request.params.id}): ${error.message}`,
+      });
     } else if (error instanceof InvalidInputError) {
       console.warn(
         `(DELETE /userExperiences/:id) --> Invalid input(s) for ID ${request.params.id}: ${error.message}.`,
       );
       response.status(400);
-      response.send(
-        "Input(s) provided for user experience information are invalid.",
-      );
+      response.send({
+        errorMessage:
+          "Input(s) provided for user experience information are invalid.",
+      });
     } else {
       console.error(
         `(DELETE /userExperiences/:id) --> Unexpected error for ID ${request.params.id}: ${error}.`,
       );
       response.status(500);
-      response.send(
-        "Unexpected error occurred while trying to delete user experience.",
-      );
+      response.send({
+        errorMessage:
+          "Unexpected error occurred while trying to delete user experience.",
+      });
     }
   }
 }
