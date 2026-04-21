@@ -3,3 +3,60 @@
 {"level":40,"time":1776737019046,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
 {"level":40,"time":1776737019242,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
 {"level":40,"time":1776737019402,"pid":3296,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":30,"time":1776737074450,"pid":5784,"hostname":"Léa-Maude","msg":"Connected to MongoDB."}
+{"level":40,"time":1776737094237,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737095290,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737095474,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737095642,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737095811,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737096040,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737113365,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737113593,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737113768,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737627555,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737628198,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737628366,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737628535,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737628695,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737628855,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737629033,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737629221,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737629422,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737629613,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737629816,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776737629983,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739789272,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739789801,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739789977,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739790138,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739790306,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739790622,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739951333,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739951767,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739951935,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":40,"time":1776739981177,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739981589,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739981770,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739981947,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739982114,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739982287,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739982456,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739982625,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776739982801,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776740013895,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776740079798,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: -3424."}
+{"level":40,"time":1776740097748,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input -> user_ID: null."}
+{"level":50,"time":1776740309599,"pid":5784,"hostname":"Léa-Maude","msg":"Unexpected error occurred while trying to find user experience: No match found, result is null."}
+{"level":30,"time":1776740315751,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -32442. Should be a positive integer."}
+{"level":30,"time":1776740316361,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -32442. Should be a positive integer."}
+{"level":30,"time":1776740316528,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -32442. Should be a positive integer."}
+{"level":30,"time":1776740316696,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -32442. Should be a positive integer."}
+{"level":30,"time":1776740325668,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -32442. Should be a positive integer."}
+{"level":30,"time":1776740330578,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: NaN. Should be a positive integer."}
+{"level":30,"time":1776740331375,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: NaN. Should be a positive integer."}
+{"level":30,"time":1776740331537,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: NaN. Should be a positive integer."}
+{"level":50,"time":1776740334795,"pid":5784,"hostname":"Léa-Maude","msg":"Unexpected error occurred while trying to find user experience: No match found, result is null."}
+{"level":50,"time":1776740335140,"pid":5784,"hostname":"Léa-Maude","msg":"Unexpected error occurred while trying to find user experience: No match found, result is null."}
+{"level":30,"time":1776740339949,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -213123. Should be a positive integer."}
+{"level":30,"time":1776740340565,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -213123. Should be a positive integer."}
+{"level":30,"time":1776740340746,"pid":5784,"hostname":"Léa-Maude","msg":"Invalid input for user_ID: -213123. Should be a positive integer."}
