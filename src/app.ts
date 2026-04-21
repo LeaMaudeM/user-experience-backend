@@ -17,8 +17,11 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
 /**
- * Imports and registers all controllers listed in `controllers`.
- * @throws {Error} if a controller is missing `routeRoot` or `router`.
+ * Dynamically imports and registers all controllers listed in `controllers`.
+ * Each controller must export `routeRoot` and `router`.
+ *
+ * @throws {Error} - If a controller fails to load, is missing required exports
+ * (routeRoot or router), or if an unexpected error occurs during import or registration.
  */
 async function registerControllers() {
   for (const controllerName of controllers) {

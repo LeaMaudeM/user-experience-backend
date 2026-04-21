@@ -24,10 +24,14 @@ interface UserExperience {
 
 /**
  * Initializes the connection to the MongoDB database and sets up the user experiences collection.
- * NOTE: If the reset flag is set to true, the user experiences collection will be dropped and recreated, resetting all data in the collection.
- * @param dbName2 - The name of the database to connect to.
- * @param resetFlag - A boolean flag indicating whether to reset the user experiences collection by dropping it and recreating it.
+ * If the reset flag is true, the existing "user_experiences" collection will be dropped (if it exists)
+ * and recreated, effectively clearing all stored data.
+ *
+ * @param dbName - The name of the database to connect to.
+ * @param resetFlag - A boolean flag indicating whether to reset the "user_experiences" collection.
  * @param url - The connection string URL for the MongoDB database.
+ *
+ * @throws {DatabaseError} - Thrown when a MongoDB or unexpected error occurs during initialization.
  */
 async function initialize(
   dbName2: string,
@@ -73,18 +77,18 @@ async function initialize(
 }
 
 /**
- * Adds a new user experience to the database with the given user ID, description, years of experience, and optional experience
- * types (technical skills, soft skills, hobbies, awards).
- * @param user_ID - The unique identifier for the user experience to be added to the database. It should be a positive integer.
- * @param description -  A string describing the user experience to be added to the database. It should not be empty.
- * @param years_of_experience - The number of years of experience that the user has for the given experience. It should be a positive integer.
- * @param experience_types - An optional object containing arrays of strings for different types of experience, including technical skills, soft skills,
- * hobbies, and awards. Any of these arrays can be left unfilled.
- * @returns An object representing the newly created user experience, including all the fields mentioned above and passed as parameters to the function.
- * @throws {InvalidInputError} if any of the required parameters are invalid (user_ID, description, years_of_experience) or if the optional experience_types
- * object contains invalid data.
- * @throws {DatabaseError} if there is an issue with the database connection or operation while trying to add the new user experience to the database or if
- * the user experiences collection is not initialized yet.
+ * Adds a new user experience to the database with the given user ID, description, years of experience, and optional experience types
+ * (technical skills, soft skills, hobbies, awards).
+ *
+ * @param user_ID - The unique identifier for the user experience. Must be a positive integer.
+ * @param description - A non-empty string describing the user experience.
+ * @param years_of_experience - The number of years of experience. Must be a positive integer.
+ * @param experience_types - Optional object containing categorized experience data such as technical skills, soft skills, hobbies, and awards.
+ *
+ * @returns The newly created user experience object (without the MongoDB _id field).
+ *
+ * @throws {InvalidInputError} - If user_ID, description, years_of_experience, or experience_types are invalid.
+ * @throws {DatabaseError} - If the database is not initialized or a MongoDB error occurs during insertion.
  */
 async function addUserExperience(
   user_ID: number,
@@ -147,12 +151,14 @@ async function addUserExperience(
 }
 
 /**
- * Finds and retrieves a single user experience from the database that matches the passed in user ID.
- * @param user_ID - The unique identifier for the user experience to be retrieved from the database. It should be a positive integer.
- * @returns A user experience object that exists in the database and matches the given user ID.
- * @throws {DatabaseError} if there is an issue with the database connection or operation while trying to find the user experience in the
- * database, if the user experiences collection is not initialized yet or if no user experience is found that matches the given user ID.
- * @throws {InvalidInputError} if the user ID passed in as a parameter is not valid (not a positive integer).
+ * Finds and retrieves a single user experience from the database that matches the given user ID.
+ *
+ * @param user_ID - The unique identifier for the user experience to retrieve. Must be a positive integer.
+ *
+ * @returns The user experience object that matches the given user ID.
+ *
+ * @throws {DatabaseError} - If the database is not initialized, a MongoDB error occurs, or no user experience is found for the given ID.
+ * @throws {InvalidInputError} - If the provided user_ID is not a valid positive integer.
  */
 async function getSingleUserExperience(
   user_ID: number,
@@ -197,9 +203,11 @@ async function getSingleUserExperience(
 
 /**
  * Retrieves all user experiences from the database.
- * @returns An array of user experience objects representing all the user experiences currently stored in the database.
- * @throws {DatabaseError} if there is an issue with the database connection or operation while trying to find the user experience in the
- * database or if the user experiences collection is not initialized yet.
+ *
+ * @returns An array of user experience objects currently stored in the database.
+ * If no records exist, an empty array is returned.
+ *
+ * @throws {DatabaseError} - If the database is not initialized or a MongoDB error occurs during retrieval.
  */
 async function getAllUserExperiences(): Promise<UserExperience[]> {
   if (!userExperiencesCollection) {
@@ -232,16 +240,17 @@ async function getAllUserExperiences(): Promise<UserExperience[]> {
 }
 
 /**
- * Updates the user ID of an existing user experience in the database that matches the given old user ID and change it to the new user ID
- * passed in as a parameter.
- * @param old_user_ID - The unique identifier for the user experience to be updated in the database. It should be a positive integer and
- * should match an existing user experience in the database.
- * @param new_user_ID - The new unique identifier to update the old user ID with for the user experience in the database. It should be a
- * positive integer and should not already exist in the database for another user experience.
- * @returns A user experience object representing the updated user experience in the database with the new user ID.
- * @throws {DatabaseError} if the user experiences collection is not initialized yet or if there is an issue with the database operation while
- * trying to update the user experience in the database.
- * @throws {InvalidInputError} if the old user ID or new user ID passed in as parameters are not valid (not positive integers).
+ * Updates an existing user experience in the database that matches the given user ID.
+ * It modifies the years of experience and description fields.
+ *
+ * @param user_ID - The unique identifier of the user experience to update. Must be a positive integer.
+ * @param new_user_YOE - The updated number of years of experience. Must be a positive integer.
+ * @param new_description - The updated description of the user experience.
+ *
+ * @returns The updated user experience object from the database.
+ *
+ * @throws {InvalidInputError} - If the user_ID or new_user_YOE is not a valid positive integer, or if no matching record is found.
+ * @throws {DatabaseError} - If the database is not initialized or a MongoDB error occurs during the update operation.
  */
 async function updateUserExperience(
   user_ID: number,
@@ -297,13 +306,13 @@ async function updateUserExperience(
 
 /**
  * Deletes an existing user experience from the database that matches the given user ID.
- * @param user_ID - The unique identifier for the user experience to be deleted from the database. It should be a positive integer and should match
- * an existing user experience in the database.
- * @returns The number of user experiences deleted from the database. Technically, it should be either 1 (if the operation was successful) or 0 (if
- * the operation was not successful).
- * @throws {DatabaseError} if the user experiences collection is not initialized yet or if there is an issue with the database operation while
- * trying to update the user experience in the database.
- * @throws {InvalidInputError} if the user ID passed in as a parameter is not valid (not a positive integer).
+ *
+ * @param user_ID - The unique identifier of the user experience to delete. Must be a positive integer and must match an existing record.
+ *
+ * @returns The number of deleted user experiences (always 1 if deletion is successful).
+ *
+ * @throws {InvalidInputError} - If the user_ID is not a valid positive integer.
+ * @throws {DatabaseError} - If the collection is not initialized, a MongoDB error occurs, or no user experience is found for the given ID.
  */
 async function deleteUserExperience(user_ID: number): Promise<number> {
   if (!userExperiencesCollection) {
@@ -349,7 +358,8 @@ async function deleteUserExperience(user_ID: number): Promise<number> {
 
 /**
  * Closes the connection to the MongoDB database.
- * @throws {DatabaseError} if there is an issue with closing the database connection.
+ *
+ * @throws {DatabaseError} - If an error occurs while closing the database connection.
  */
 async function close() {
   try {
@@ -370,8 +380,10 @@ async function close() {
 
 /**
  * Returns the MongoDB collection for user experiences.
- * @returns The MongoDB collection for user experiences.
- * @throws {DatabaseError} if the collection is not initialized yet.
+ *
+ * @returns The initialized MongoDB collection for user experiences.
+ *
+ * @throws {DatabaseError} - If the collection has not been initialized.
  */
 function getCollection(): Collection<UserExperience> {
   if (!userExperiencesCollection) {

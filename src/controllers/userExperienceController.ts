@@ -149,7 +149,7 @@ router.get("/userExperiences/:id", handleGetSingleUserExperience);
  *    - `params.id`: The user ID that uniquely identifies the user experience to retrieve.
  * @param response - A response object.
  * @returns Promise<void> --> Responds with one of the below:
- *    - 200: A detailed summary of the retrieved user experience.
+ *    - 200: The user experience object corresponding to the provided ID.
  *    - 400: Invalid `id`.
  *    - 500: Database error or unexpected error while executing.
  */
@@ -207,16 +207,15 @@ async function handleGetSingleUserExperience(
 router.put("/userExperiences/:id", handleUpdateYEOSingleUserExperience);
 
 /**
- * Handles PUT requests to update the years of experience of an existing user experience in the database.
- * Route: PUT /userExperiences/:id
- *
- * @param request - A request object containing the following body field and URL parameter:
- *    - `params.id`: The current user ID that uniquely identifies the user experience to update.
- *    - `body.new_id`: The new user ID to assign to the user experience.
- * @param response - A response object.
- * @returns Promise<void> --> Responds with one of the below:
+ * Handles PUT requests to update an existing user experience in the database.
+ * Route: PUT /userExperiences/:id *
+ * @param request - A request object containing the following body fields and URL parameter:
+ *    - `params.id`: The user ID that uniquely identifies the user experience to update.
+ *    - `body.new_yoe`: The updated number of years of experience.
+ *    - `body.new_description`: The updated description of the user experience.
+ * @param response - A response object. * @returns Promise<void> --> Responds with one of the below:
  *    - 200: User Experience successfully updated.
- *    - 400: Invalid `old_id` or `new_id`.
+ *    - 400: Invalid `id`, `new_yoe`, or `new_description`.
  *    - 500: Database error or unexpected error while executing.
  */
 async function handleUpdateYEOSingleUserExperience(
@@ -292,7 +291,7 @@ router.delete("/userExperiences/:id", handleDeleteSingleUserExperience);
  *    - `params.id`: The user ID that uniquely identifies the user experience to delete.
  * @param response - A response object.
  * @returns Promise<void> --> Responds with one of the below:
- *    - 200: User Experience successfully deleted.
+ *    - 200: Confirmation message indicating the user experience was successfully deleted.
  *    - 400: Invalid `id`.
  *    - 500: Database error or unexpected error while executing.
  */
